@@ -103,9 +103,18 @@
     figure.textContent = `${percent > 0 ? '−' : '+'}${Math.abs(percent)}%`;
     figure.classList.toggle('is-good', ratio > 0);
     figure.classList.toggle('is-bad', ratio < 0);
-    $('savings-detail').textContent = output === input
-      ? `Kept the original (${formatSize(input.size)}): compressing would have made it larger.`
-      : `${formatSize(input.size)} → ${formatSize(output.size)}`;
+    let detail = `${formatSize(input.size)} → ${formatSize(output.size)}`;
+
+    if (output === input) {
+      detail = `Kept the original (${formatSize(input.size)}): compressing would have made it larger.`;
+
+      // PNG is lossless, so quality has no effect and browsers rarely re-encode it smaller.
+      if (input.type === 'image/png') {
+        detail += ' For PNGs, set the output type to image/webp or image/jpeg to shrink them.';
+      }
+    }
+
+    $('savings-detail').textContent = detail;
     $('savings-meter').style.width = `${Math.max(0, Math.min(100, ratio * 100))}%`;
   }
 

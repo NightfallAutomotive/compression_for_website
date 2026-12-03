@@ -110,8 +110,10 @@ export function isCanvasAvailable() {
     // Expected pixel data (matching the written values)
     const expected = [12, 23, 34, 255, 45, 56, 67, 255];
 
-    // Compare element by element to ensure write and read consistency
-    return readBack.data.every((value, index) => value === expected[index]);
+    // Allow a small tolerance: Brave's fingerprinting protection nudges readback values
+    // by a few units, which is harmless, while Firefox's `resistFingerprinting` returns
+    // blank or random data that is far off and still fails this check.
+    return readBack.data.every((value, index) => Math.abs(value - expected[index]) <= 3);
   } catch (error) {
     return false;
   }
